@@ -1,0 +1,25 @@
+name: Auto Commit Heartbeat
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs every day at midnight
+  workflow_dispatch: # Allows manual trigger
+
+jobs:
+  auto-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Update Heartbeat
+        run: |
+          echo "Last heartbeat: $(date)" > heartbeat.txt
+
+      - name: Commit and Push
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add heartbeat.txt
+          git commit -m "chore: nightly heartbeat commit [skip ci]" || echo "No changes to commit"
+          git push
